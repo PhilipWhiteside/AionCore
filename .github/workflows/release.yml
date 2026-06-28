@@ -65,6 +65,13 @@ jobs:
           - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
             binary_name: aioncore
+          # Linux x86_64 baseline (x86-64-v2): for deployment targets whose CPUs
+          # predate x86-64-v3 (no AVX2).
+          - os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            binary_name: aioncore
+            rustflags: "-C target-cpu=x86-64-v2"
+            artifact_suffix: "-x86-64-v2"
           # Linux aarch64: keep `cross` (its image happens to not trip the
           # aws-lc-sys check and also yields an older GLIBC baseline).
           - os: ubuntu-latest
@@ -137,7 +144,7 @@ jobs:
           VERSION: ${{ needs.prepare-release.outputs.version }}
         run: |
           mkdir -p dist
-          ARCHIVE="aioncore-v${VERSION}-${{ matrix.target }}.tar.gz"
+          ARCHIVE="aioncore-v${VERSION}-${{ matrix.target }}${{ matrix.artifact_suffix }}.tar.gz"
           tar -C target/${{ matrix.target }}/release -czf "dist/${ARCHIVE}" ${{ matrix.binary_name }}
           echo "ARCHIVE=${ARCHIVE}" >> "$GITHUB_ENV"
 
@@ -148,14 +155,14 @@ jobs:
           VERSION: ${{ needs.prepare-release.outputs.version }}
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          $archive = "aioncore-v${env:VERSION}-${{ matrix.target }}.zip"
+          $archive = "aioncore-v${env:VERSION}-${{ matrix.target }}${{ matrix.artifact_suffix }}.zip"
           Compress-Archive -Path "target/${{ matrix.target }}/release/${{ matrix.binary_name }}" -DestinationPath "dist/${archive}" -Force
           "ARCHIVE=${archive}" | Out-File -FilePath $env:GITHUB_ENV -Append
 
       - name: Upload release artifact
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.target }}
+          name: ${{ matrix.target }}${{ matrix.artifact_suffix }}
           path: dist/${{ env.ARCHIVE }}
           if-no-files-found: error
 
