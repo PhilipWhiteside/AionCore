@@ -18,6 +18,7 @@ on:
           - windows-x64
           - windows-arm64
           - linux-x64
+          - linux-x64-baseline
           - linux-arm64
           - all
         default: "macos-arm64"
@@ -52,10 +53,11 @@ jobs:
           WINDOWS_X64='{"platform":"windows-x64","os":"windows-latest","target":"x86_64-pc-windows-msvc","binary_name":"aioncore.exe","artifact_name":"aioncore-manual-windows-x64","rustflags":"-C target-feature=+crt-static","use_cross":false}'
           WINDOWS_ARM64='{"platform":"windows-arm64","os":"windows-latest","target":"aarch64-pc-windows-msvc","binary_name":"aioncore.exe","artifact_name":"aioncore-manual-windows-arm64","rustflags":"-C target-feature=+crt-static","use_cross":false}'
           LINUX_X64='{"platform":"linux-x64","os":"ubuntu-22.04","target":"x86_64-unknown-linux-gnu","binary_name":"aioncore","artifact_name":"aioncore-manual-linux-x64","use_cross":false}'
+          LINUX_X64_BASELINE='{"platform":"linux-x64-baseline","os":"ubuntu-22.04","target":"x86_64-unknown-linux-gnu","binary_name":"aioncore","artifact_name":"aioncore-manual-linux-x64-baseline","rustflags":"-C target-cpu=x86-64-v2","use_cross":false}'
           LINUX_ARM64='{"platform":"linux-arm64","os":"ubuntu-latest","target":"aarch64-unknown-linux-gnu","binary_name":"aioncore","artifact_name":"aioncore-manual-linux-arm64","use_cross":true}'
 
           if [ "$PLATFORM" = "all" ]; then
-            MATRIX="{\"include\":[$MACOS_ARM64,$MACOS_X64,$WINDOWS_X64,$WINDOWS_ARM64,$LINUX_X64,$LINUX_ARM64]}"
+            MATRIX="{\"include\":[$MACOS_ARM64,$MACOS_X64,$WINDOWS_X64,$WINDOWS_ARM64,$LINUX_X64,$LINUX_X64_BASELINE,$LINUX_ARM64]}"
           elif [ "$PLATFORM" = "macos-arm64" ]; then
             MATRIX="{\"include\":[$MACOS_ARM64]}"
           elif [ "$PLATFORM" = "macos-x64" ]; then
@@ -66,6 +68,8 @@ jobs:
             MATRIX="{\"include\":[$WINDOWS_ARM64]}"
           elif [ "$PLATFORM" = "linux-x64" ]; then
             MATRIX="{\"include\":[$LINUX_X64]}"
+          elif [ "$PLATFORM" = "linux-x64-baseline" ]; then
+            MATRIX="{\"include\":[$LINUX_X64_BASELINE]}"
           elif [ "$PLATFORM" = "linux-arm64" ]; then
             MATRIX="{\"include\":[$LINUX_ARM64]}"
           fi
